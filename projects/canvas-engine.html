@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CanvasEngine</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        user-select: none;
+        font-family: Arial, Helvetica, sans-serif;
+      }
+      body {
+        background-color: antiquewhite;
+      }
+      #error-message::before {
+        content: "Logs";
+        padding: 4px 17px;
+        color: lime;
+        background-color: black;
+        position: absolute;
+        left: 0;
+        top: -20px;
+      }
+      #error-message {
+        font-family: "Times New Roman", Times, serif;
+        padding: 7px;
+        color: aliceblue;
+        position: relative;
+        background-color: black;
+        width: 400px;
+        height: 80px;
+      }
+      h1 {
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Canvas Engine</h1>
+    <span>Features:</span>
+    <ul>
+      <li>Movement control (left,right,jump)</li>
+      <li>collision with wall</li>
+    </ul>
+    <canvas id="canvas"></canvas>
+    <div id="error-message"></div>
+    <div class="buttons">
+      <button id="toLeft">-1</button>
+      <button id="toRight">+1</button>
+      <button id="jump">jump</button>
+      <p>
+        You also can use key bellow:<br />
+        A - move to left<br />
+        D - move to right<br />
+        SPACE - do jump
+      </p>
+    </div>
+    <script>
+      const APP = {
+        width: 400,
+        height: 400,
+        bgcolor: "gray",
+      };
+
+      const canvas = document.getElementById("canvas");
+      const ctx = canvas.getContext("2d");
+
+      canvas.width = APP.width;
+      canvas.height = APP.height;
+      canvas.style.backgroundColor = APP.bgcolor;
+
+      const ball = {
+        x: 50,
+        y: 350,
+        radius: 20,
+        color: "lightblue",
+        velocityY: 0, // jump speed
+        gravity: 0.4, // acceleration down
+        jumpForce: -10, // jump force
+        isGrounded: true, // status
+      };
+
+      let pressRight = false;
+      let pressLeft = false;
+
+      function drawLine() {
+        ctx.beginPath();
+        ctx.moveTo(0, 373);
+        ctx.lineTo(400, 373);
+        ctx.strokeStyle = "black";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+      }
+      drawLine();
+
+      function drawBall() {
+        ctx.clearRect(0, 370, 400, -370);
+        ctx.beginPath();
+        movementUpdate();
+        jumpUpdate();
+        ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
+        ctx.fillStyle = ball.color;
+        ctx.fill();
+
+        requestAnimationFrame(drawBall);
+      }
+      drawBall();
+
+      function movementUpdate() {
+        if (pressRight) {
+          if (ball.x < 380) {
+            ball.x = ball.x + 2;
+          }
+        }
+        if (pressLeft) {
+          if (ball.x > 20) {
+            ball.x = ball.x - 2;
+          }
+        }
+      }
+      function jump() {
+        if (!ball.isGrounded) return;
+
+        ball.velocityY = ball.jumpForce;
+        ball.isGrounded = false;
+      }
+      function jumpUpdate() {
+        // Gravity
+        ball.velocityY += ball.gravity;
+
+        // Movement
+        ball.y += ball.velocityY;
+
+        // Ground collision
+        const ground = 350;
+
+        if (ball.y >= ground) {
+          ball.y = ground;
+          ball.velocityY = 0;
+          ball.isGrounded = true;
+        }
+      }
+
+      document.addEventListener("keydown", (key) => {
+        switch (key.code) {
+          case "KeyA":
+            pressLeft = true;
+            break;
+          case "KeyD":
+            pressRight = true;
+            break;
+          case "Space":
+            jump();
+            break;
+          default:
+            return;
+        }
+      });
+      document.addEventListener("keyup", (key) => {
+        switch (key.code) {
+          case "KeyA":
+            pressLeft = false;
+            break;
+          case "KeyD":
+            pressRight = false;
+            break;
+          default:
+            return;
+        }
+      });
+
+      const toLeft = document.getElementById("toLeft");
+      const toRight = document.getElementById("toRight");
+      const jumpOn = document.getElementById("jump");
+
+      toLeft.addEventListener("pointerdown", () => {
+        pressLeft = true;
+      });
+
+      toRight.addEventListener("pointerdown", () => {
+        pressRight = true;
+      });
+
+      toLeft.addEventListener("pointerup", () => {
+        pressLeft = false;
+      });
+
+      toRight.addEventListener("pointerup", () => {
+        pressRight = false;
+      });
+
+      jumpOn.addEventListener("pointerup", () => {
+        jump();
+      });
+
+      setInterval(() => {
+        document.getElementById("error-message").innerHTML =
+          `Left press: ${pressLeft}<br>
+          Right press: ${pressRight}<br>
+          Ground: ${ball.isGrounded}`;
+      }, 100);
+    </script>
+  </body>
+</html>
