@@ -103,6 +103,11 @@
         ctx.fillStyle = ball.color;
         ctx.fill();
 
+        document.getElementById("error-message").innerHTML =
+          `Left press: ${pressLeft}<br>
+          Right press: ${pressRight}<br>
+          Ground: ${ball.isGrounded}`;
+        
         requestAnimationFrame(drawBall);
       }
       drawBall();
@@ -193,13 +198,6 @@
       jumpOn.addEventListener("pointerup", () => {
         jump();
       });
-
-      setInterval(() => {
-        document.getElementById("error-message").innerHTML =
-          `Left press: ${pressLeft}<br>
-          Right press: ${pressRight}<br>
-          Ground: ${ball.isGrounded}`;
-      }, 100);
     </script>
   </body>
 </html>
